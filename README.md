@@ -96,6 +96,16 @@ select mean(CpuPercent) as CPU from stream where Application = 'container-metric
 select mean(MemUsedMB) as Memory from stream where Application = 'container-metrics' group by Container, time(5m)
 ```
 
+## Server and container dashboards
+
+[seq-dashboards.sh](seq-dashboards.sh) creates two shared dashboards: `Server metrics` (CPU, load, cores, memory and disk per `Host`) and `Container metrics` (CPU, memory, memory % of limit and writable-layer disk per container, plus a table with averages and peaks). It only needs `curl`, `jq` and a Seq API key with the *Setup* permission in a file, so it runs on the Seq host itself; re-running updates the dashboards instead of duplicating them:
+
+```
+ssh beheerder@10.10.10.1 'SEQ_ADMIN_URL=http://localhost:8180 SEQ_ADMIN_KEY_FILE=$HOME/.seq-dashboard-key sh -s' < seq-dashboards.sh
+```
+
+Add `DRY_RUN=1` to only print the charts. To look at one container, type e.g. `Container = 'seq'` in the dashboard's filter bar.
+
 ## Container dashboards
 
 [seq-container-dashboards.sh](seq-container-dashboards.sh) creates a Seq dashboard named `Container - <name>` for every running container, copying the charts of the server metrics dashboard. Re-run it after adding containers; existing dashboards are updated, not duplicated. It needs a Seq API key with the *Setup* permission in a file on the server and runs inside the `server-metrics` container:
